@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi gordita pou ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Montserrat:wght@400;700&display=swap');
+
+        body {
+            margin: 0; padding: 0; height: 100vh;
+            display: flex; justify-content: center; align-items: center;
+            background: linear-gradient(135deg, #fbc2eb 0%, #a6c1ee 100%);
+            font-family: 'Montserrat', sans-serif; overflow: hidden;
+        }
+
+        #nube-mensaje {
+            position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: white; padding: 15px 25px; border-radius: 40px;
+            border: 3px solid #ff4d6d; color: #d63384; font-weight: bold;
+            font-size: 1.4rem; z-index: 10000; display: none; text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 85%; max-width: 450px;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px; border-radius: 50px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+            text-align: center; width: 90%; max-width: 800px;
+            min-height: 80vh; position: relative; z-index: 10;
+            display: flex; flex-direction: column; justify-content: center;
+        }
+
+        h1 { font-family: 'Dancing Script', cursive; color: #d63384; font-size: 3.5rem; margin: 10px 0; }
+
+        /* Área de botones */
+        .btn-wrapper {
+            position: relative; width: 100%; height: 350px;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        #btn-si {
+            padding: 20px 45px; background: #ff4d6d; color: white;
+            border: none; border-radius: 100px; font-size: 2.2rem;
+            font-weight: bold; cursor: pointer; z-index: 1000;
+            transition: transform 0.3s;
+        }
+
+        #btn-no {
+            padding: 12px 25px; background: #adb5bd; color: white;
+            border: none; border-radius: 50px; font-size: 1.3rem;
+            cursor: pointer; position: absolute; z-index: 1100;
+            transition: all 0.2s ease;
+        }
+
+        /* Control de pantallas */
+        #pantalla-propuesta, #pantalla-final { display: none; }
+        
+        #pantalla-sobre {
+            z-index: 20;
+            position: relative;
+        }
+
+        .texto-carta { font-family: 'Dancing Script', cursive; font-size: 2.8rem; color: #d63384; line-height: 1.2; margin-bottom: 20px; }
+
+        .video-marco {
+            width: 100%; max-width: 550px; margin: 0 auto;
+            padding: 12px; background: #ffc2d1; border: 4px solid #ff4d6d;
+            border-radius: 35px; box-shadow: 0 0 25px rgba(255, 77, 109, 0.4);
+        }
+
+        .video-inner { width: 100%; position: relative; padding-bottom: 56.25%; height: 0; border-radius: 20px; overflow: hidden; background: black; }
+        .video-inner iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; }
+
+        .heart { position: absolute; color: white; pointer-events: none; animation: floatUp 4s linear infinite; }
+        @keyframes floatUp { 0% { transform: translateY(110vh) scale(0); opacity: 1; } 100% { transform: translateY(-10vh) scale(2.5); opacity: 0; } }
+    </style>
+</head>
+<body>
+
+<audio id="musica" loop>
+    <source src="https://litter.catbox.moe/physj925t2nfxk87.mp3" type="audio/mpeg">
+</audio>
+
+    <div id="nube-mensaje"></div>
+
+    <div class="container">
+        
+        <div id="pantalla-sobre" onclick="iniciar()" style="cursor: pointer;">
+            <div style="font-size: 120px; margin-bottom: 20px;">✉️</div>
+            <h1>De: Tu futuro esposo ❤️</h1>
+            <h1>Para: Sofia Belen Gonzalez ❤️</h1>
+            <p style="font-size: 1.6rem; color: #999;">(Toca la carta para abrirla)</p>
+        </div>
+
+        <div id="pantalla-propuesta">
+            <div style="font-size: 70px;">💍</div>
+            <h1>¿Querés ser mi San Valentín, mi amor?</h1>
+            <div class="btn-wrapper">
+                <button id="btn-si" onclick="aceptar()">SÍ ❤️</button>
+                <button id="btn-no" onmouseover="moverNo()" onclick="moverNo()">No</button>
+            </div>
+        </div>
+
+        <div id="pantalla-final">
+            <div class="texto-carta">
+                Para mi futura esposa, con muchiiiiisimo cariño... ❤️<br>
+                <strong>¡Gracias por decir que sí y por todo lo que estamos creciendo juntos!</strong><br>
+                Te amo con todo mi corazón y mucho más.
+            </div>
+            
+            <div class="video-marco">
+                <div class="video-inner">
+                    <iframe src="https://streamable.com/e/z0t6b7?autoplay=1&nocontrols=1" allow="autoplay" allowfullscreen></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let escala = 1;
+        let intentos = 0;
+        
+        const frasesOrdenadas = [
+            "¿En serio no queres ser mi san valentín? :(",
+            "¡Pero si te amo con todo mi corazoooon! 🥺",
+            "Dale, te lleno de besos... 🥰",
+            "Mirá como crece el si, como mi amor por vos, bebe ❤️",
+            "Listo chau, me enojé",
+            "Bueno, está bien, te compro un helado, maldita gorda..."
+        ];
+
+        function iniciar() {
+            // Escondemos el sobre y mostramos la propuesta
+            document.getElementById('pantalla-sobre').style.display = 'none';
+            document.getElementById('pantalla-propuesta').style.display = 'block';
+            
+            // Intentamos sonar la música
+            document.getElementById('musica').play().catch(e => console.log("Sonará al dar SÍ"));
+            
+            // Posición inicial del NO para que no tape nada
+            const no = document.getElementById('btn-no');
+            no.style.left = "70%"; 
+            no.style.top = "50%";
+        }
+
+        function moverNo() {
+            if (intentos >= 6) return;
+
+            const btnNo = document.getElementById('btn-no');
+            const btnSi = document.getElementById('btn-si');
+            const nube = document.getElementById('nube-mensaje');
+            const wrapper = document.querySelector('.btn-wrapper');
+
+            nube.style.display = 'block';
+            nube.innerText = frasesOrdenadas[intentos];
+
+            const maxX = wrapper.clientWidth - btnNo.offsetWidth;
+            const maxY = wrapper.clientHeight - btnNo.offsetHeight;
+            
+            let randomX, randomY;
+            
+            // Evitar el centro para que no se ponga atrás del SI
+            do {
+                randomX = Math.random() * maxX;
+                randomY = Math.random() * maxY;
+            } while (randomX > maxX * 0.25 && randomX < maxX * 0.75 && randomY > maxY * 0.25 && randomY < maxY * 0.75);
+            
+            btnNo.style.left = randomX + 'px';
+            btnNo.style.top = randomY + 'px';
+
+            escala += 0.45;
+            btnSi.style.transform = `scale(${escala})`;
+            
+            intentos++;
+        }
+
+        function aceptar() {
+            document.getElementById('pantalla-propuesta').style.display = 'none';
+            document.getElementById('nube-mensaje').style.display = 'none';
+            document.getElementById('pantalla-final').style.display = 'block';
+            document.getElementById('musica').play();
+            
+            for(let i=0; i<100; i++) { setTimeout(crearCorazon, i * 80); }
+        }
+
+        function crearCorazon() {
+            const h = document.createElement('div');
+            h.className = 'heart';
+            h.innerHTML = '❤️';
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.fontSize = Math.random() * 50 + 20 + 'px';
+            h.style.animationDuration = Math.random() * 2 + 3 + 's';
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 4000);
+        }
+    </script>
+</body>
+</html>
